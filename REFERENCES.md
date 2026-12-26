@@ -323,6 +323,23 @@
 - **Alum Milk (AlOH + MgOH) Suspension**:
   - $0.5\text{–}1.0\text{ mL/kg/dose}$ PO q4–6h PC & bedtime (max $30\text{ mL/dose}$).
 
+### 11.2 Respiratory Mucolytics, Antidiarrheals & Specialty Cardiovascular Agents (`dpcKKU` / MIMS / PIL)
+- **Reference**: คู่มือการใช้ยาในเด็ก, คณาจารย์ภาควิชากุมารเวชศาสตร์ คณะแพทยศาสตร์ มหาวิทยาลัยขอนแก่น (พิมพ์ครั้งที่ 4, พ.ศ. 2560 — `dpcKKU`); MIMS Thailand; Patient Information Leaflets (PIL); Micromedex (`mdx`).
+- **Carbocysteine / Carbocisteine Syrup** (`100 / 200 / 250 / 500 mg / 5 mL`):
+  - $2\text{–}5\text{ yr}$: $62.5\text{–}125\text{ mg/dose}$ PO BID–QID; $5\text{–}12\text{ yr}$: $250\text{ mg/dose}$ TID; $>12\text{ yr}$: $500\text{ mg/dose}$ TID (max $1500\text{ mg/day}$). Contraindicated in children $<2\text{ yr}$ per Thai FDA SmPC (CARBOSOL / Rhinathiol) due to bronchial mucus plugging risk.
+- **Racecadotril (Hidrasec `10 mg` Infant / `30 mg` Children Sachet)**:
+  - $1.5\text{ mg/kg/dose}$ PO TID with ORS (max $100\text{ mg/dose}$, $300\text{ mg/day}$; duration $\le 7\text{ days}$; $\ge 3\text{ months}$).
+- **Guaifenesin (`100 mg / 5 mL`) & Bromhexine (`4 mg / 5 mL`)**:
+  - Guaifenesin: $2\text{–}6\text{ yr}$: $50\text{ mg}$ ($2.5\text{ mL}$) QID; $6\text{–}12\text{ yr}$: $100\text{ mg}$ ($5\text{ mL}$) QID; $>12\text{ yr}$: $200\text{ mg}$ ($10\text{ mL}$) QID.
+  - Bromhexine: $2\text{–}6\text{ yr}$: $2\text{ mg}$ ($2.5\text{ mL}$) TID; $6\text{–}12\text{ yr}$: $4\text{ mg}$ ($5\text{ mL}$) TID; $>12\text{ yr}$: $8\text{ mg}$ ($10\text{ mL}$) TID.
+- **Pulmonary Arterial Hypertension & Vasodilators**:
+  - **Bosentan PO**: $2\text{ mg/kg/dose}$ PO BID (max $125\text{ mg/dose}$, $250\text{ mg/day}$; monitor LFTs monthly).
+  - **Prostaglandin I2 (Iloprost / Epoprostenol)**:
+    - *Neonatal PPHN (off-label conventional/jet nebulizer)*: $1\text{–}2.5\text{ mcg/kg/dose}$ loaded in nebulizer q2–4h.
+    - *Pediatric / Older Child PAH (Ventavis mesh/adaptive nebulizer)*: $2.5\text{–}5\text{ mcg/dose}$ delivered at mouthpiece 6–9 times/day (max $5\text{ mcg/dose}$; do not scale $1\text{–}2.5\text{ mcg/kg}$ in older children).
+    - *IV PGI2 (Epoprostenol)*: $1\text{–}10\text{ ng/kg/min}$ continuous infusion.
+  - **Nitroglycerin (NTG) IV Infusion**: $0.5\text{–}4\text{ mcg/kg/min}$ continuous IV infusion (max $5\text{–}10\text{ mcg/kg/min}$; contraindicated with PDE-5 inhibitors).
+
 ---
 
 ## 12. Pediatric Vital Signs & Normal Reference Bands

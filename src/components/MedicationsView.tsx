@@ -23,6 +23,8 @@ interface MedicationsViewProps {
   onSelectKey: (key: string) => void;
   concOverride: string;
   onConcOverrideChange: (val: string) => void;
+  selectedOptionIdx: number | null;
+  onSelectOptionIdx: (idx: number | null) => void;
 }
 
 function cleanEnglishText(text?: string | null): string {
@@ -95,22 +97,20 @@ export const MedicationsView: React.FC<MedicationsViewProps> = ({
   onSelectKey,
   concOverride,
   onConcOverrideChange,
+  selectedOptionIdx,
+  onSelectOptionIdx,
 }) => {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [isDropdownOpen, setIsDropdownOpen] = useState<boolean>(false);
   const [isRenalReviewed, setIsRenalReviewed] = useState<boolean>(false);
   const [isRenalDetailsOpen, setIsRenalDetailsOpen] = useState<boolean>(false);
-  // True when the concentration came from the marketed-strength radios, not typed in the field
-  const [isStrengthPicked, setIsStrengthPicked] = useState<boolean>(false);
+  // True when the strength came from the marketed-strength radios, not typed in Custom Conc
+  const isStrengthPicked = selectedOptionIdx != null;
   const wrapperRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setIsRenalReviewed(false);
   }, [selectedKey, serumCr, heightCm, activeWeight]);
-
-  useEffect(() => {
-    setIsStrengthPicked(false);
-  }, [selectedKey]);
 
   const allDrugs = DATASET.pediatricDose;
 
@@ -155,9 +155,10 @@ export const MedicationsView: React.FC<MedicationsViewProps> = ({
   }, []);
 
   const handleSelectDrug = (d: PediatricDrug) => {
-    if (concOverride) {
+    if (concOverride || selectedOptionIdx != null) {
       onInvalidateOrders?.(`med-${selectedDrug.key}`);
       onConcOverrideChange('');
+      onSelectOptionIdx(null);
     }
     onSelectKey(d.key);
     setSearchQuery('');
@@ -191,14 +192,52 @@ export const MedicationsView: React.FC<MedicationsViewProps> = ({
   );
 
   const customConcNum = parseFloat(concOverride);
+  const strengthOptions = strength.options || [];
+  const explicitlyPickedOption =
+    selectedOptionIdx != null && selectedOptionIdx >= 0 && selectedOptionIdx < strengthOptions.length
+      ? strengthOptions[selectedOptionIdx]
+      : null;
+
+  const selectedStrengthOption = useMemo(() => {
+    if (explicitlyPickedOption) return explicitlyPickedOption;
+    if (Number.isFinite(customConcNum) && customConcNum > 0) {
+      return (
+        strengthOptions.find(
+          (o) => o.mgPerMl != null && Math.abs(o.mgPerMl - customConcNum) < 1e-4
+        ) ?? null
+      );
+    }
+    if (!strength.hasMultipleConcs && !strength.hasMultipleStrengths) {
+      if (strength.mgPerMl != null) {
+        return (
+          strengthOptions.find(
+            (o) => o.mgPerMl != null && Math.abs(o.mgPerMl - strength.mgPerMl!) < 1e-4
+          ) ?? null
+        );
+      }
+      if (strengthOptions.length === 1) return strengthOptions[0];
+    }
+    return null;
+  }, [explicitlyPickedOption, customConcNum, strengthOptions, strength]);
+
   const effectiveMgPerMl =
-    Number.isFinite(customConcNum) && customConcNum > 0
+    selectedStrengthOption?.mgPerUnit != null
+      ? null
+      : Number.isFinite(customConcNum) && customConcNum > 0
       ? customConcNum
       : strength.mgPerMl || null;
-  const effectiveMgPerTab = strength.mgPerTab || null;
-  const selectedStrengthOption = effectiveMgPerMl
-    ? strength.options?.find((o) => Math.abs(o.mgPerMl - effectiveMgPerMl) < 1e-4) ?? null
-    : null;
+  const effectiveMgPerTab =
+    selectedStrengthOption?.mgPerUnit != null
+      ? selectedStrengthOption.mgPerUnit
+      : !effectiveMgPerMl && !strength.hasMultipleConcs && !strength.hasMultipleStrengths
+      ? strength.mgPerTab || null
+      : null;
+  const effectiveUnitLabel = selectedStrengthOption?.unitLabel || 'tab';
+  const needsStrengthSelection = Boolean(
+    (strength.hasMultipleConcs || strength.hasMultipleStrengths) &&
+      !effectiveMgPerMl &&
+      !effectiveMgPerTab
+  );
   const fmtConc = (n: number) => String(Number(n.toFixed(4)));
 
   const formatRangeTxt = (
@@ -273,11 +312,13 @@ export const MedicationsView: React.FC<MedicationsViewProps> = ({
     if (effectiveMgPerTab && (resolved.doseMinMg != null || resolved.doseMaxMg != null)) {
       const minTab = resolved.doseMinMg != null ? resolved.doseMinMg / effectiveMgPerTab : null;
       const maxTab = resolved.doseMaxMg != null ? resolved.doseMaxMg / effectiveMgPerTab : null;
-      const txt = formatRangeTxt(minTab, maxTab, (n) => (n >= 1 ? n.toFixed(1) : n.toFixed(2)));
-      if (txt !== '—') return `${txt} tab`;
+      const txt = formatRangeTxt(minTab, maxTab, (n) => (n >= 1 ? n.toFixed(1) : n.toFixed(2)), {
+        formatDiffers: true,
+      });
+      if (txt !== '—') return `${txt} ${effectiveUnitLabel}`;
     }
     return '';
-  }, [resolved, effectiveMgPerMl, effectiveMgPerTab]);
+  }, [resolved, effectiveMgPerMl, effectiveMgPerTab, effectiveUnitLabel]);
 
   const dailyDoseText = useMemo(() => {
     if (!resolved) return '—';
@@ -327,9 +368,11 @@ export const MedicationsView: React.FC<MedicationsViewProps> = ({
   const hasNumericDose = matchedRenalTier ? hasNumericRenalDose : hasNumericStandardDose;
 
   const concSuffix = effectiveMgPerMl
-    ? selectedStrengthOption
+    ? selectedStrengthOption?.mgPerMl != null
       ? ` [${selectedStrengthOption.label} = ${fmtConc(effectiveMgPerMl)} mg/mL]`
       : ` [${fmtConc(effectiveMgPerMl)} mg/mL]`
+    : effectiveMgPerTab && selectedStrengthOption
+    ? ` [${selectedStrengthOption.label}]`
     : '';
 
   const orderText = (matchedRenalTier && !hasNumericRenalDose)
@@ -338,7 +381,7 @@ export const MedicationsView: React.FC<MedicationsViewProps> = ({
     ? `${selectedDrug.name} ${matchedRenalRegimen} ${cleanEnglishText(selectedDrug.route) || 'PO'}${concSuffix} [Renal eGFR ${egfr!.toFixed(1)} mL/min/1.73m²]`
     : `${selectedDrug.name} ${singleDoseMgText}${singleDoseVolumeText ? ` (${singleDoseVolumeText})` : ''} ${cleanEnglishText(selectedDrug.route) || 'PO'}${concSuffix} ${selectedDrug.freq || selectedDrug.split || 'PRN'}`;
 
-  const hasRequiredConcentration = !strength.hasMultipleConcs || Boolean(effectiveMgPerMl);
+  const hasRequiredConcentration = !needsStrengthSelection;
 
   const canAddOrder = Boolean(
     onAddOrder &&
@@ -561,12 +604,12 @@ export const MedicationsView: React.FC<MedicationsViewProps> = ({
               >
                 ▲ Review-Only Guidance
               </span>
-            ) : strength.hasMultipleConcs && !effectiveMgPerMl ? (
+            ) : needsStrengthSelection ? (
               <span
                 className="status-chip"
-                title="Select a preparation concentration below before adding to Order Sheet"
+                title="Select a product strength below before adding to Order Sheet"
               >
-                ▲ Select Concentration
+                ▲ Select Strength
               </span>
             ) : null}
           </div>
@@ -589,13 +632,73 @@ export const MedicationsView: React.FC<MedicationsViewProps> = ({
             </div>
           )}
 
-          {strength.hasMultipleConcs && !effectiveMgPerMl && (
-            <div className="p-3 rounded-lg border border-[var(--warning)] bg-[var(--warning-soft)] text-[var(--warning-text)] text-xs flex items-start sm:items-center gap-2">
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 sm:mt-0" />
-              <span>
-                Medication is sold in {strength.options?.length} strengths ({strength.options?.map((o) => o.label).join(' · ')}). Select the product in hand below before adding to Order Sheet.
-              </span>
-            </div>
+          {/* Marketed strength selector (placed prominently above Hero Readouts for 1-tap selection) */}
+          {strengthOptions.length > 1 && (
+            <fieldset
+              className={`flex flex-col gap-1.5 min-w-0 p-3 rounded-lg border ${
+                needsStrengthSelection
+                  ? 'border-[var(--warning)] bg-[var(--warning-soft)]/50'
+                  : 'border-[var(--border)] bg-[var(--panel-subtle)]/50'
+              }`}
+            >
+              <legend
+                className={`text-xs font-semibold px-1 ${
+                  needsStrengthSelection ? 'text-[var(--warning-text)]' : 'text-[var(--muted)]'
+                }`}
+              >
+                {needsStrengthSelection
+                  ? `▲ Select strength in hand (${strengthOptions.length} options):`
+                  : `Strength in hand (${strengthOptions.length} options):`}
+              </legend>
+              <div className="flex flex-wrap gap-1.5">
+                {strengthOptions.map((o, idx) => {
+                  const isActive =
+                    selectedStrengthOption != null &&
+                    selectedStrengthOption.label === o.label &&
+                    selectedStrengthOption.mgPerMl === o.mgPerMl &&
+                    selectedStrengthOption.mgPerUnit === o.mgPerUnit;
+                  const subText =
+                    o.mgPerMl != null
+                      ? `${fmtConc(o.mgPerMl)} mg/mL`
+                      : o.mgPerUnit != null
+                      ? `${fmtConc(o.mgPerUnit)} mg/${o.unitLabel || 'tab'}`
+                      : '';
+                  return (
+                    <label
+                      key={`${o.label}-${idx}`}
+                      className={`strength-option min-h-[44px] sm:min-h-[36px] px-3 py-1 rounded-lg border text-left cursor-pointer transition-colors ${
+                        isActive
+                          ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                          : 'border-[var(--border)] bg-[var(--card)] text-[var(--ink-secondary)] hover:text-[var(--ink)]'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name={`strength-${selectedDrug.key}`}
+                        value={String(idx)}
+                        checked={isActive}
+                        onChange={() => {
+                          onInvalidateOrders?.(`med-${selectedDrug.key}`);
+                          onSelectOptionIdx(idx);
+                          if (o.mgPerMl != null) {
+                            handleConcOverrideChange(String(o.mgPerMl));
+                          } else {
+                            handleConcOverrideChange('');
+                          }
+                        }}
+                        className="sr-only"
+                      />
+                      <span className="block text-xs font-bold">{o.label}</span>
+                      {subText && (
+                        <span className="block text-[11px] font-mono-tabular opacity-80">
+                          {subText}
+                        </span>
+                      )}
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
           )}
 
           {/* 2 Clean Hero Readouts */}
@@ -610,9 +713,9 @@ export const MedicationsView: React.FC<MedicationsViewProps> = ({
                   <span className="text-sm sm:text-base font-bold text-[var(--accent-text)] whitespace-nowrap">
                     ({singleDoseVolumeText})
                   </span>
-                ) : strength.hasMultipleConcs && (resolved?.doseMinMg != null || resolved?.doseMaxMg != null) ? (
+                ) : needsStrengthSelection && (resolved?.doseMinMg != null || resolved?.doseMaxMg != null) ? (
                   <span className="text-xs font-semibold text-[var(--warning-text)] whitespace-nowrap">
-                    (Select conc below to calculate volume)
+                    (Select strength above to calculate mL/tab)
                   </span>
                 ) : null}
               </div>
@@ -650,49 +753,11 @@ export const MedicationsView: React.FC<MedicationsViewProps> = ({
             </div>
           </div>
 
-          {/* Marketed strength selector & optional custom concentration */}
+          {/* Optional custom liquid concentration */}
           <div className="flex flex-col gap-2.5 pt-2.5 border-t border-[var(--border)] text-xs text-[var(--muted)]">
-            {strength.options && strength.options.length > 1 && (
-              <fieldset className="flex flex-col gap-1.5 min-w-0">
-                <legend className={`font-semibold mb-1.5 ${!effectiveMgPerMl ? 'text-[var(--warning-text)]' : ''}`}>
-                  Strength in hand:
-                </legend>
-                <div className="flex flex-wrap gap-1.5">
-                  {strength.options.map((o) => {
-                    const isActive = selectedStrengthOption?.mgPerMl === o.mgPerMl;
-                    return (
-                      <label
-                        key={o.mgPerMl}
-                        className={`strength-option min-h-[44px] sm:min-h-[36px] px-3 py-1 rounded-lg border text-left cursor-pointer transition-colors ${
-                          isActive
-                            ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]'
-                            : 'border-[var(--border)] bg-[var(--panel-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink)]'
-                        }`}
-                      >
-                        <input
-                          type="radio"
-                          name={`strength-${selectedDrug.key}`}
-                          value={o.mgPerMl}
-                          checked={isActive}
-                          onChange={() => {
-                            setIsStrengthPicked(true);
-                            handleConcOverrideChange(String(o.mgPerMl));
-                          }}
-                          className="sr-only"
-                        />
-                        <span className="block text-xs font-bold">{o.label}</span>
-                        <span className="block text-[11px] font-mono-tabular opacity-80">
-                          {fmtConc(o.mgPerMl)} mg/mL
-                        </span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </fieldset>
-            )}
             <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2">
               <label htmlFor="doseConc" className="whitespace-nowrap font-semibold">
-                {strength.hasMultipleConcs ? 'Or other conc (mg/mL):' : 'Custom Conc (mg/mL):'}
+                {strength.hasMultipleConcs ? 'Or custom conc (mg/mL):' : 'Custom Conc (mg/mL):'}
               </label>
               <input
                 id="doseConc"
@@ -703,11 +768,11 @@ export const MedicationsView: React.FC<MedicationsViewProps> = ({
                 placeholder={strength.mgPerMl ? fmtConc(strength.mgPerMl) : 'mg/mL'}
                 value={isStrengthPicked ? '' : concOverride}
                 onChange={(e) => {
-                  setIsStrengthPicked(false);
+                  onSelectOptionIdx(null);
                   handleConcOverrideChange(e.target.value);
                 }}
                 className={`clinical-input w-24 text-center font-mono-tabular text-xs font-bold py-1.5 ${
-                  strength.hasMultipleConcs && !effectiveMgPerMl ? 'border-[var(--warning)]' : ''
+                  needsStrengthSelection ? 'border-[var(--warning)]' : ''
                 }`}
               />
             </div>

@@ -127,6 +127,7 @@ export default function App() {
   const [fluidsInputs, setFluidsInputs] = useState<FluidsAndDripsInputs>(DEFAULT_FLUIDS_INPUTS);
   const [medSelectedKey, setMedSelectedKey] = useState<string>('paracetamol-syrup-120-mg-5-ml');
   const [medConcOverride, setMedConcOverride] = useState<string>('');
+  const [medSelectedStrengthIdx, setMedSelectedStrengthIdx] = useState<number | null>(null);
   const [resusTopic, setResusTopic] = useState<ResusTopic>('pals');
   const [resusInputs, setResusInputs] = useState<EmergencyResusInputs>(DEFAULT_RESUS_INPUTS);
   const [protocolTopic, setProtocolTopic] = useState<ProtocolTopic>('asthma');
@@ -620,9 +621,14 @@ export default function App() {
             onAddOrder={handleAddOrder}
             onInvalidateOrders={invalidateCalculatedOrders}
             selectedKey={medSelectedKey}
-            onSelectKey={setMedSelectedKey}
+            onSelectKey={(key) => {
+              setMedSelectedKey(key);
+              setMedSelectedStrengthIdx(null);
+            }}
             concOverride={medConcOverride}
             onConcOverrideChange={setMedConcOverride}
+            selectedOptionIdx={medSelectedStrengthIdx}
+            onSelectOptionIdx={setMedSelectedStrengthIdx}
           />
         )}
 

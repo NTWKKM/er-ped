@@ -613,56 +613,138 @@ export function fmtMl(n: number | null | undefined): string {
   return n >= 10 ? n.toFixed(1) : n.toFixed(2);
 }
 
-/** One marketed liquid strength the clinician can pick (label as printed on the product). */
+/** One marketed strength the clinician can pick (liquid mg/mL or solid tab/cap/sachet mg/unit). */
 export interface StrengthOption {
   label: string;
-  mgPerMl: number;
+  mgPerMl?: number;
+  mgPerUnit?: number;
+  unitLabel?: string;
 }
 
 export interface ParsedStrength {
   mgPerMl?: number;
   mgPerTab?: number;
   availableConcs?: number[];
-  /** Same order as `availableConcs`; each carries the label as sold. */
+  /** All marketed strengths (liquids and/or tablets/capsules/sachets) in display order. */
   options?: StrengthOption[];
+  /** True when multiple distinct liquid concentrations exist (must not silently default). */
   hasMultipleConcs?: boolean;
+  /** True when multiple strengths exist with no single auto-selected liquid concentration. */
+  hasMultipleStrengths?: boolean;
 }
 
 const sameConc = (a: number, b: number) => Math.abs(a - b) < 1e-4;
 
-/** Collapse options to unique concentrations and derive the single/multiple strength state. */
-function strengthFromOptions(options: StrengthOption[], mgPerTab?: number): ParsedStrength {
+/** Collapse options to unique strengths and derive the single/multiple strength state. */
+function strengthFromOptions(options: StrengthOption[], fallbackMgPerTab?: number): ParsedStrength {
   const unique: StrengthOption[] = [];
   for (const o of options) {
-    if (!(o.mgPerMl > 0) || !Number.isFinite(o.mgPerMl)) continue;
-    if (!unique.some((u) => sameConc(u.mgPerMl, o.mgPerMl))) unique.push(o);
+    const isLiquid = o.mgPerMl != null && o.mgPerMl > 0 && Number.isFinite(o.mgPerMl);
+    const isSolid = o.mgPerUnit != null && o.mgPerUnit > 0 && Number.isFinite(o.mgPerUnit);
+    if (!isLiquid && !isSolid) continue;
+    if (isLiquid) {
+      if (!unique.some((u) => u.mgPerMl != null && sameConc(u.mgPerMl, o.mgPerMl!))) {
+        unique.push({ label: o.label, mgPerMl: o.mgPerMl });
+      }
+    } else if (isSolid) {
+      const uLabel = o.unitLabel || 'tab';
+      if (!unique.some((u) => u.mgPerUnit != null && sameConc(u.mgPerUnit, o.mgPerUnit!) && (u.unitLabel || 'tab') === uLabel)) {
+        unique.push({ label: o.label, mgPerUnit: o.mgPerUnit, unitLabel: uLabel });
+      }
+    }
   }
-  if (unique.length === 1) {
-    return { mgPerMl: unique[0].mgPerMl, mgPerTab, options: unique };
-  }
-  if (unique.length > 1) {
-    // Require explicit concentration selection; do not silently default to one
+
+  const liquidOpts = unique.filter((o) => o.mgPerMl != null);
+  const solidOpts = unique.filter((o) => o.mgPerUnit != null);
+  const resolvedMgPerTab =
+    solidOpts.length === 1
+      ? solidOpts[0].mgPerUnit
+      : solidOpts.length === 0
+      ? fallbackMgPerTab
+      : undefined;
+
+  if (liquidOpts.length > 1) {
+    // Require explicit strength selection; do not silently default to one liquid or uncurated tablet
     return {
-      mgPerTab,
-      availableConcs: unique.map((o) => o.mgPerMl),
+      availableConcs: liquidOpts.map((o) => o.mgPerMl!),
       options: unique,
       hasMultipleConcs: true,
+      hasMultipleStrengths: true,
     };
   }
-  return mgPerTab ? { mgPerTab } : {};
+  if (liquidOpts.length === 1) {
+    return {
+      mgPerMl: liquidOpts[0].mgPerMl,
+      mgPerTab: resolvedMgPerTab,
+      options: unique,
+    };
+  }
+  if (solidOpts.length > 1) {
+    return {
+      options: unique,
+      hasMultipleStrengths: true,
+    };
+  }
+  if (solidOpts.length === 1) {
+    return {
+      mgPerTab: solidOpts[0].mgPerUnit,
+      options: unique,
+    };
+  }
+  return fallbackMgPerTab ? { mgPerTab: fallbackMgPerTab } : {};
+}
+
+function normalizeSolidUnit(raw: string): string {
+  const lower = raw.toLowerCase();
+  if (lower.startsWith('cap')) return 'cap';
+  if (lower.startsWith('sac')) return 'sachet';
+  return 'tab';
 }
 
 export function parseStrength(prepText?: string | null): ParsedStrength {
   if (!prepText) return {};
   const s = String(prepText).replace(/\s+/g, ' ').trim();
 
-  const concMatches = Array.from(s.matchAll(/(\d+(?:\.\d+)?)\s*mg\s*\/\s*(?:(\d+(?:\.\d+)?)\s*)?mL/gi));
   const options: StrengthOption[] = [];
+
+  // 1. Liquid concentrations (e.g. "120 mg / 5 mL", "100 mg/mL")
+  const concMatches = Array.from(s.matchAll(/(\d+(?:\.\d+)?)\s*mg\s*\/\s*(?:(\d+(?:\.\d+)?)\s*)?mL/gi));
   for (const m of concMatches) {
     const mg = parseFloat(m[1]);
     const ml = m[2] ? parseFloat(m[2]) : 1;
     if (mg > 0 && ml > 0) {
       options.push({ label: m[0].replace(/\s*\/\s*/, '/'), mgPerMl: mg / ml });
+    }
+  }
+
+  // 2. Solid unit strengths:
+  //    a) "500 mg / tab", "10 mg, 25 mg / tab", "200 mg / cap", "10 mg / sachet"
+  //    b) "Tab 250/500 mg", "Caps 150/300 mg", "Tab 10 mg, 25 mg", "Tab 200 mg"
+  const solidMatchesA = Array.from(
+    s.matchAll(/((?:\d+(?:\.\d+)?(?:\s*mg)?\s*[,/]\s*)*\d+(?:\.\d+)?)\s*mg\s*(?:\/\s*|\s+)(tab(?:let)?s?|cap(?:sule)?s?|sachets?|sac\b)/gi)
+  );
+  for (const m of solidMatchesA) {
+    const unitLabel = normalizeSolidUnit(m[2]);
+    const nums = Array.from(m[1].matchAll(/\d+(?:\.\d+)?/g)).map((n) => parseFloat(n[0]));
+    for (const mg of nums) {
+      if (mg > 0) {
+        const capUnit = unitLabel.charAt(0).toUpperCase() + unitLabel.slice(1);
+        options.push({ label: `${capUnit} ${mg} mg`, mgPerUnit: mg, unitLabel });
+      }
+    }
+  }
+
+  const solidMatchesB = Array.from(
+    s.matchAll(/\b(tab(?:let)?s?|cap(?:sule)?s?|sachets?|sac)\s+((?:\d+(?:\.\d+)?(?:\s*mg)?\s*[,/]\s*)*\d+(?:\.\d+)?)\s*mg\b/gi)
+  );
+  for (const m of solidMatchesB) {
+    const unitLabel = normalizeSolidUnit(m[1]);
+    const nums = Array.from(m[2].matchAll(/\d+(?:\.\d+)?/g)).map((n) => parseFloat(n[0]));
+    for (const mg of nums) {
+      if (mg > 0) {
+        const capUnit = unitLabel.charAt(0).toUpperCase() + unitLabel.slice(1);
+        options.push({ label: `${capUnit} ${mg} mg`, mgPerUnit: mg, unitLabel });
+      }
     }
   }
 
@@ -674,8 +756,8 @@ export function parseStrength(prepText?: string | null): ParsedStrength {
 
 /**
  * Strength for a formulary entry. Curated `formulations` (marketed strengths, mg of the
- * dosed component per mL) take precedence over free-text parsing of `preparation`,
- * which cannot read shorthand such as "125/250 mg per 5 mL" or combination products.
+ * dosed component per mL or per tab/cap/sachet) take precedence over free-text parsing of
+ * `preparation`, which cannot read shorthand such as "125/250 mg per 5 mL" or combination products.
  */
 export function resolveDrugStrength(
   drug?: { preparation?: string; name?: string; formulations?: StrengthOption[] } | null

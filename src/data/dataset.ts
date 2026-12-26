@@ -30,10 +30,12 @@ export interface DoseBand {
   note?: string;
 }
 
-/** A marketed liquid strength; `mgPerMl` is mg of the dosed component (e.g. Amoxicillin, TMP). */
+/** A marketed strength (liquid mg/mL or solid tablet/capsule/sachet mg/unit) of the dosed component. */
 export interface Formulation {
   label: string;
-  mgPerMl: number;
+  mgPerMl?: number;
+  mgPerUnit?: number;
+  unitLabel?: string;
 }
 
 export interface PediatricDrug {

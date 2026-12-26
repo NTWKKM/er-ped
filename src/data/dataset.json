@@ -271,6 +271,10 @@
       "minWeightKg": null,
       "maxWeightKg": null,
       "aliases": [
+        "Antacid",
+        "Alu/Mag/Simet",
+        "Maalox",
+        "Alum milk",
         "Milk of magnesia (separate entry below)"
       ],
       "category": "gi"
@@ -513,6 +517,16 @@
         {
           "label": "ES 642.9 mg/5 mL (Amox 600 mg/5 mL)",
           "mgPerMl": 120
+        },
+        {
+          "label": "Tab 625 mg (Amox 500 mg)",
+          "mgPerUnit": 500,
+          "unitLabel": "tab"
+        },
+        {
+          "label": "Tab 1000 mg (Amox 875 mg)",
+          "mgPerUnit": 875,
+          "unitLabel": "tab"
         }
       ],
       "note": "30–90 mg/kg/day of Amoxicillin q8–12h ⚠️ Max 4 g/day of Amox) ** For antistaph need ratio 1:7",
@@ -546,6 +560,16 @@
         {
           "label": "Dry syrup 250 mg/5 mL",
           "mgPerMl": 50
+        },
+        {
+          "label": "Cap 250 mg",
+          "mgPerUnit": 250,
+          "unitLabel": "cap"
+        },
+        {
+          "label": "Cap 500 mg",
+          "mgPerUnit": 500,
+          "unitLabel": "cap"
         }
       ],
       "note": "40–90 mg/kg/day q8–12h ; GAS pharyngitis 50 mg/kg/day tid ×10d ⚠️ Max 4 g/day ; IE prophylaxis 50 mg/kg 30–60 min pre-procedure",
@@ -891,7 +915,18 @@
         "Macrolide"
       ],
       "isAtb": true,
-      "category": "antibiotic"
+      "category": "antibiotic",
+      "formulations": [
+        {
+          "label": "Syr 200 mg/5 mL",
+          "mgPerMl": 40
+        },
+        {
+          "label": "Cap 250 mg",
+          "mgPerUnit": 250,
+          "unitLabel": "cap"
+        }
+      ]
     },
     {
       "minAgeYr": null,
@@ -1124,6 +1159,44 @@
       ]
     },
     {
+      "key": "bosentan-po",
+      "drug": "Bosentan",
+      "name": "Bosentan PO (Tracleer Tab 62.5 mg / 125 mg)",
+      "preparation": "62.5 mg / tab ; 125 mg / tab (32 mg dispersible tab where available)",
+      "formulations": [
+        {
+          "label": "Tab 62.5 mg",
+          "mgPerUnit": 62.5,
+          "unitLabel": "tab"
+        },
+        {
+          "label": "Tab 125 mg",
+          "mgPerUnit": 125,
+          "unitLabel": "tab"
+        }
+      ],
+      "note": "Pulmonary Arterial Hypertension (PAH): 2 mg/kg/dose PO BID (weight-banded maintenance: 10–20 kg: 31.25 mg BID; >20–40 kg: 62.5 mg BID; >40 kg: 125 mg BID) ⚠️ Hepatotoxicity (check LFTs monthly) & teratogenic",
+      "unit": "mg/kg",
+      "unitType": "perDose",
+      "doseMinMgPerKg": 2,
+      "doseMaxMgPerKg": 2,
+      "maxPerDoseMg": 125,
+      "maxPerDayMg": 250,
+      "freq": "q 12 hr",
+      "route": "PO",
+      "minAgeYr": null,
+      "maxAgeYr": null,
+      "minWeightKg": null,
+      "maxWeightKg": null,
+      "aliases": [
+        "Tracleer",
+        "PAH",
+        "Endothelin receptor antagonist",
+        "Pulmonary hypertension"
+      ],
+      "category": "cardiovascular"
+    },
+    {
       "key": "bromhexine-tab-8-mg",
       "drug": "Bromhexine",
       "name": "Bromhexine (8 mg tablet)",
@@ -1147,12 +1220,12 @@
       "drug": "Bromhexine",
       "name": "Bromhexine syrup (4 mg / 5 mL)",
       "preparation": "4 mg / 5 mL",
-      "note": "<2 yr: 1 mg bid/tid ; 2–5 yr: 2 mg bid/tid ; 5–10 yr: 4 mg bid/tid ; >10 yr: 8 mg bid/tid ; 10 kg ≈ 1/2 tsp tid pc",
+      "note": "Mucolytic (dpcKKU): 2–6 yr: 2.5 mL (2 mg) TID ; 6–12 yr: 5 mL (4 mg) TID ; >12 yr: 10 mL (8 mg) TID ; <2 yr: 1 mg BID–TID with caution",
       "unit": "mg",
       "unitType": "perDose",
       "doseMinMgPerKg": null,
       "doseMaxMgPerKg": null,
-      "freq": "bid/tid",
+      "freq": "tid",
       "route": "PO",
       "minAgeYr": null,
       "maxAgeYr": null,
@@ -1161,7 +1234,35 @@
       "aliases": [
         "Bisolvon"
       ],
-      "category": "respiratory"
+      "category": "respiratory",
+      "doseBands": [
+        {
+          "minAgeYr": 0,
+          "maxAgeYr": 2,
+          "doseMg": 1,
+          "note": "<2 yr: 1 mg (1.25 mL) BID–TID (caution in infants)"
+        },
+        {
+          "minAgeYr": 2,
+          "maxAgeYr": 6,
+          "doseMg": 2,
+          "note": "2–6 yr: 2 mg (2.5 mL) TID"
+        },
+        {
+          "minAgeYr": 6,
+          "maxAgeYr": 12,
+          "doseMg": 4,
+          "note": "6–12 yr: 4 mg (5 mL) TID"
+        },
+        {
+          "minAgeYr": 12,
+          "maxAgeYr": null,
+          "doseMg": 8,
+          "note": ">12 yr: 8 mg (10 mL) TID"
+        }
+      ],
+      "maxPerDoseMg": 16,
+      "maxPerDayMg": 48
     },
     {
       "key": "brompheniramine-guaifenesin-syrup",
@@ -1424,6 +1525,71 @@
       ]
     },
     {
+      "key": "carbocysteine-syrup-250-mg-5-ml",
+      "drug": "Carbocysteine",
+      "name": "Carbocysteine / Carbocisteine syrup (100/200/250/500 mg per 5 mL)",
+      "preparation": "Kids 100 mg/5 mL ; 200 mg/5 mL ; 250 mg/5 mL ; 500 mg/5 mL",
+      "formulations": [
+        {
+          "label": "Kids syrup 100 mg/5 mL",
+          "mgPerMl": 20
+        },
+        {
+          "label": "Syrup 200 mg/5 mL",
+          "mgPerMl": 40
+        },
+        {
+          "label": "Syrup 250 mg/5 mL",
+          "mgPerMl": 50
+        },
+        {
+          "label": "Syrup 500 mg/5 mL",
+          "mgPerMl": 100
+        }
+      ],
+      "note": "Mucolytic (Thai FDA SmPC / PIL / dpcKKU): 2–5 yr: 62.5–125 mg BID–QID ; 5–12 yr: 250 mg TID ; >12 yr: 500 mg TID ⚠️ Contraindicated <2 yr (risk of bronchial mucus plugging / respiratory obstruction); max 1500 mg/day",
+      "unit": "mg",
+      "unitType": "perDose",
+      "doseMinMgPerKg": null,
+      "doseMaxMgPerKg": null,
+      "freq": "tid pc",
+      "route": "PO",
+      "minAgeYr": 2,
+      "maxAgeYr": null,
+      "minWeightKg": null,
+      "maxWeightKg": null,
+      "aliases": [
+        "Flemex",
+        "Carbocisteine",
+        "Rhinathiol",
+        "Mucodyne"
+      ],
+      "category": "respiratory",
+      "doseBands": [
+        {
+          "minAgeYr": 2,
+          "maxAgeYr": 5,
+          "minMg": 62.5,
+          "maxMg": 125,
+          "note": "2–5 yr: 62.5–125 mg/dose BID–QID (e.g. 100 mg/5 mL: 5 mL OD–BID; 250 mg/5 mL: 1.25–2.5 mL QID)"
+        },
+        {
+          "minAgeYr": 5,
+          "maxAgeYr": 12,
+          "doseMg": 250,
+          "note": "5–12 yr: 250 mg/dose TID (250 mg/5 mL: 5 mL TID; 500 mg/5 mL: 2.5 mL TID)"
+        },
+        {
+          "minAgeYr": 12,
+          "maxAgeYr": null,
+          "doseMg": 500,
+          "note": ">12 yr: 500 mg/dose TID (max 1500 mg/day)"
+        }
+      ],
+      "maxPerDoseMg": 500,
+      "maxPerDayMg": 1500
+    },
+    {
       "key": "carbocysteine-lysine-90-mg-ml",
       "drug": "Carbocysteine lysine salt",
       "name": "Carbocysteine lysine syrup (90 mg / mL)",
@@ -1441,37 +1607,6 @@
       "maxWeightKg": null,
       "aliases": [
         "Fluifort"
-      ],
-      "category": "respiratory"
-    },
-    {
-      "key": "carbocysteine-syrup-250-mg-5-ml",
-      "drug": "Carbocysteine",
-      "name": "Carbocysteine syrup (250 mg / 5 mL)",
-      "preparation": "250 mg / 5 mL ; Flemex kids = 100 mg/5 mL",
-      "formulations": [
-        {
-          "label": "Syrup 250 mg/5 mL",
-          "mgPerMl": 50
-        },
-        {
-          "label": "Kids syrup 100 mg/5 mL",
-          "mgPerMl": 20
-        }
-      ],
-      "note": "<5 yr: 125 mg tid ; 5–12 yr: 250 mg tid ; >12 yr: 500 mg tid ; 10 kg ≈ 1/2 tsp tid pc",
-      "unit": "mg",
-      "unitType": "perDose",
-      "doseMinMgPerKg": null,
-      "doseMaxMgPerKg": null,
-      "freq": "tid pc",
-      "route": "PO",
-      "minAgeYr": null,
-      "maxAgeYr": null,
-      "minWeightKg": null,
-      "maxWeightKg": null,
-      "aliases": [
-        "Flemex"
       ],
       "category": "respiratory"
     },
@@ -1600,7 +1735,18 @@
       "maxWeightKg": null,
       "aliases": [],
       "isAtb": true,
-      "category": "antibiotic"
+      "category": "antibiotic",
+      "formulations": [
+        {
+          "label": "Syr 125 mg/5 mL",
+          "mgPerMl": 25
+        },
+        {
+          "label": "Cap 300 mg",
+          "mgPerUnit": 300,
+          "unitLabel": "cap"
+        }
+      ]
     },
     {
       "key": "cefepime-iv",
@@ -1680,7 +1826,18 @@
       "maxWeightKg": null,
       "aliases": [],
       "isAtb": true,
-      "category": "antibiotic"
+      "category": "antibiotic",
+      "formulations": [
+        {
+          "label": "Syr 100 mg/5 mL",
+          "mgPerMl": 20
+        },
+        {
+          "label": "Cap 100 mg",
+          "mgPerUnit": 100,
+          "unitLabel": "cap"
+        }
+      ]
     },
     {
       "minAgeYr": null,
@@ -1984,6 +2141,16 @@
         {
           "label": "Dry syrup 250 mg/5 mL",
           "mgPerMl": 50
+        },
+        {
+          "label": "Cap 250 mg",
+          "mgPerUnit": 250,
+          "unitLabel": "cap"
+        },
+        {
+          "label": "Cap 500 mg",
+          "mgPerUnit": 500,
+          "unitLabel": "cap"
         }
       ],
       "note": "25–100 mg/kg/day q6–8h (mild/mod) ; 75–100 mg/kg/day q6–8h (severe) ⚠️ Max 4 g/day",
@@ -2246,6 +2413,16 @@
         {
           "label": "Syr 250 mg/5 mL",
           "mgPerMl": 50
+        },
+        {
+          "label": "Tab 250 mg",
+          "mgPerUnit": 250,
+          "unitLabel": "tab"
+        },
+        {
+          "label": "Tab 500 mg",
+          "mgPerUnit": 500,
+          "unitLabel": "tab"
         }
       ],
       "note": "15 mg/kg/day q12h ⚠️ Max 1 g/day",
@@ -2403,7 +2580,23 @@
         "Antistaph"
       ],
       "isAtb": true,
-      "category": "antibiotic"
+      "category": "antibiotic",
+      "formulations": [
+        {
+          "label": "Syr 125 mg/5 mL",
+          "mgPerMl": 25
+        },
+        {
+          "label": "Cap 250 mg",
+          "mgPerUnit": 250,
+          "unitLabel": "cap"
+        },
+        {
+          "label": "Cap 500 mg",
+          "mgPerUnit": 500,
+          "unitLabel": "cap"
+        }
+      ]
     },
     {
       "key": "cotrimoxazole-po",
@@ -2414,9 +2607,14 @@
         {
           "label": "Syr 40/200 mg/5 mL (TMP 8 mg/mL)",
           "mgPerMl": 8
+        },
+        {
+          "label": "Tab 80/400 mg (TMP 80 mg/tab)",
+          "mgPerUnit": 80,
+          "unitLabel": "tab"
         }
       ],
-      "note": "8–12 mg/kg/day of TMP q12h ⚠️ Max 160 mg TMP/day",
+      "note": "8–12 mg/kg/day of TMP divided q12h ⚠️ Max 160 mg TMP/dose (320 mg TMP/day); avoid in infants <2 mo and G6PD deficiency",
       "unit": "mg/kg",
       "unitType": "perDay",
       "doseMinMgPerKg": 4,
@@ -2428,10 +2626,15 @@
       "minWeightKg": null,
       "maxWeightKg": null,
       "aliases": [
-        "Bactrim"
+        "Bactrim",
+        "Trimethoprim",
+        "TMP/SMX",
+        "Trimethoprim/sulfa"
       ],
       "isAtb": true,
-      "category": "antibiotic"
+      "category": "antibiotic",
+      "maxPerDoseMg": 160,
+      "maxPerDayMg": 320
     },
     {
       "key": "cotrimoxazole-iv",
@@ -2952,7 +3155,23 @@
         "Antistaph"
       ],
       "isAtb": true,
-      "category": "antibiotic"
+      "category": "antibiotic",
+      "formulations": [
+        {
+          "label": "Syr 62.5 mg/5 mL",
+          "mgPerMl": 12.5
+        },
+        {
+          "label": "Cap 250 mg",
+          "mgPerUnit": 250,
+          "unitLabel": "cap"
+        },
+        {
+          "label": "Cap 500 mg",
+          "mgPerUnit": 500,
+          "unitLabel": "cap"
+        }
+      ]
     },
     {
       "key": "digoxin-oral",
@@ -4209,12 +4428,12 @@
       "drug": "Guaifenesin",
       "name": "Guaifenesin syrup (100 mg / 5 mL)",
       "preparation": "100 mg / 5 mL",
-      "note": "50–100 mg q6–8h ; avoid 'sip as needed' due to overdose risk",
+      "note": "Expectorant (dpcKKU): 2–6 yr: 50 mg (2.5 mL) QID ; 6–12 yr: 100 mg (5 mL) QID ; >12 yr: 200 mg (10 mL) QID ; (<2 yr specialist use: 2.5–5 mg/kg/dose QID) ⚠️ Generally avoid OTC cough syrups in <2 yr",
       "unit": "mg",
       "unitType": "perDose",
       "doseMinMgPerKg": null,
       "doseMaxMgPerKg": null,
-      "freq": "tid pc",
+      "freq": "qid",
       "route": "PO",
       "minAgeYr": null,
       "maxAgeYr": null,
@@ -4224,7 +4443,29 @@
         "Glyceryl Guaiacolate",
         "GG syrup"
       ],
-      "category": "respiratory"
+      "category": "respiratory",
+      "doseBands": [
+        {
+          "minAgeYr": 2,
+          "maxAgeYr": 6,
+          "doseMg": 50,
+          "note": "2–6 yr: 50 mg (2.5 mL) QID (max 600 mg/day)"
+        },
+        {
+          "minAgeYr": 6,
+          "maxAgeYr": 12,
+          "doseMg": 100,
+          "note": "6–12 yr: 100 mg (5 mL) QID (max 1200 mg/day)"
+        },
+        {
+          "minAgeYr": 12,
+          "maxAgeYr": null,
+          "doseMg": 200,
+          "note": ">12 yr: 200 mg (10 mL) QID (max 2400 mg/day)"
+        }
+      ],
+      "maxPerDoseMg": 400,
+      "maxPerDayMg": 2400
     },
     {
       "minAgeYr": null,
@@ -4480,7 +4721,18 @@
         "Hyoscine butylbromide",
         "Scopolamine butylbromide"
       ],
-      "category": "gi"
+      "category": "gi",
+      "formulations": [
+        {
+          "label": "Syrup 5 mg/5 mL",
+          "mgPerMl": 1
+        },
+        {
+          "label": "Tab 10 mg",
+          "mgPerUnit": 10,
+          "unitLabel": "tab"
+        }
+      ]
     },
     {
       "minAgeYr": null,
@@ -5942,7 +6194,28 @@
       "maxWeightKg": null,
       "aliases": [],
       "isAtb": true,
-      "category": "antibiotic"
+      "category": "antibiotic",
+      "formulations": [
+        {
+          "label": "Syr 200 mg/5 mL",
+          "mgPerMl": 40
+        },
+        {
+          "label": "Tab 200 mg",
+          "mgPerUnit": 200,
+          "unitLabel": "tab"
+        },
+        {
+          "label": "Tab 400 mg",
+          "mgPerUnit": 400,
+          "unitLabel": "tab"
+        },
+        {
+          "label": "Tab 500 mg",
+          "mgPerUnit": 500,
+          "unitLabel": "tab"
+        }
+      ]
     },
     {
       "minAgeYr": null,
@@ -6522,6 +6795,30 @@
       ]
     },
     {
+      "key": "nitroglycerin-iv-infusion",
+      "drug": "Nitroglycerin (NTG)",
+      "name": "Nitroglycerin (NTG) IV Infusion (5 mg / mL)",
+      "preparation": "50 mg / 10 mL (5 mg / mL ampule); dilute 50 mg in 50 mL D5W/NS (1 mg/mL)",
+      "note": "Vasodilator / Hypertensive emergency / Acute CHF: 0.5–4 mcg/kg/min continuous IV infusion (start 0.25–0.5 mcg/kg/min, titrate q5–10min; max 5–10 mcg/kg/min) ⚠️ Monitor BP continuously; contraindicated with PDE-5 inhibitors (Sildenafil); use non-PVC tubing",
+      "unit": "mcg/kg/min",
+      "unitType": "perDose",
+      "doseMinMgPerKg": null,
+      "doseMaxMgPerKg": null,
+      "freq": "Continuous IV Infusion",
+      "route": "IV Infusion",
+      "minAgeYr": null,
+      "maxAgeYr": null,
+      "minWeightKg": null,
+      "maxWeightKg": null,
+      "aliases": [
+        "NTG",
+        "Glyceryl trinitrate",
+        "GTN",
+        "Vasodilator"
+      ],
+      "category": "cardiovascular"
+    },
+    {
       "minAgeYr": null,
       "maxAgeYr": null,
       "minWeightKg": null,
@@ -6858,7 +7155,9 @@
       "minWeightKg": null,
       "maxWeightKg": null,
       "aliases": [
-        "Paracetamol drop"
+        "Paracetamol drop",
+        "Paracetamol 100 mg/mL",
+        "PCM 100 mg/mL"
       ],
       "category": "analgesic"
     },
@@ -7505,6 +7804,32 @@
       "category": "cardiovascular"
     },
     {
+      "key": "iloprost-pgi2-inh-iv",
+      "drug": "Prostaglandin I2 (Iloprost / Epoprostenol)",
+      "name": "Prostaglandin I2 / Iloprost (Nebulized & IV — PAH)",
+      "preparation": "Ventavis Nebulizer Soln 10 mcg / mL (1 mL / 2 mL ampule); IV Epoprostenol 0.5 mg vial",
+      "note": "Pulmonary Arterial Hypertension (PAH / PPHN): (1) Neonatal PPHN (off-label jet/conventional nebulizer): 1–2.5 mcg/kg/dose loaded in nebulizer q2–4h; (2) Older children / Pediatric PAH (Ventavis mesh/adaptive nebulizer): 2.5–5 mcg/dose delivered at mouthpiece 6–9 times/day (start 2.5 mcg, max 5 mcg/dose — do NOT scale 1–2.5 mcg/kg in older children); (3) IV PGI2 (Epoprostenol): 1–10 ng/kg/min continuous infusion (titrate by 1–2 ng/kg/min) ⚠️ Risk of severe systemic hypotension, flushing, bronchospasm; never abruptly stop IV infusion",
+      "unit": "mcg/kg",
+      "unitType": "perDose",
+      "doseMinMgPerKg": null,
+      "doseMaxMgPerKg": null,
+      "freq": "q 2–4 hr (Neb) / continuous (IV)",
+      "route": "Inhalation / IV",
+      "minAgeYr": null,
+      "maxAgeYr": null,
+      "minWeightKg": null,
+      "maxWeightKg": null,
+      "aliases": [
+        "PGI2",
+        "Prostaglandin I2",
+        "Ventavis",
+        "Iloprost",
+        "Epoprostenol",
+        "PAH"
+      ],
+      "category": "cardiovascular"
+    },
+    {
       "key": "pseudoephedrine-tab-60-mg",
       "drug": "Pseudoephedrine",
       "name": "Pseudoephedrine (60 mg tablet)",
@@ -7612,22 +7937,40 @@
     {
       "key": "racecadotril-hidrasec-sachet-30g",
       "drug": "Racecadotril",
-      "name": "Racecadotril (Hidrasec)",
-      "preparation": "30 g / sachet (common pediatric strength 10 g also exists)",
-      "note": "≈0.15 mg/kg/dose tid ; 3 mo–30 kg: 1/2 sachet q8h ; 30 kg–16 yr: 1 sachet q8h ⚠️ Avoid >7 days",
+      "name": "Racecadotril (Hidrasec 10 mg / 30 mg Sachet)",
+      "preparation": "10 mg / sachet (Infant) ; 30 mg / sachet (Children)",
+      "note": "Antisecretory for acute watery diarrhea (MIMS / PIL): 1.5 mg/kg/dose PO TID (<9 kg: 10 mg TID; 9–13 kg: 20 mg TID; 13–27 kg: 30 mg TID; >27 kg: 60 mg TID) ⚠️ Use with ORS; treatment should not exceed 7 days; avoid <3 mo",
       "unit": "mg/kg",
       "unitType": "perDose",
-      "doseMinMgPerKg": 0.15,
-      "freq": "tid pc (x3–5 d)",
+      "doseMinMgPerKg": 1.5,
+      "freq": "tid",
       "route": "PO",
       "minAgeYr": 0.25,
       "maxAgeYr": null,
       "minWeightKg": null,
       "maxWeightKg": null,
       "aliases": [
-        "Hidrasec"
+        "Hidrasec",
+        "Hidrasec 10 mg",
+        "Hidrasec 30 mg",
+        "Racecadotril sachet"
       ],
-      "category": "gi"
+      "category": "gi",
+      "formulations": [
+        {
+          "label": "Infant 10 mg/sachet",
+          "mgPerUnit": 10,
+          "unitLabel": "sachet"
+        },
+        {
+          "label": "Children 30 mg/sachet",
+          "mgPerUnit": 30,
+          "unitLabel": "sachet"
+        }
+      ],
+      "doseMaxMgPerKg": 1.5,
+      "maxPerDoseMg": 100,
+      "maxPerDayMg": 300
     },
     {
       "key": "ranitidine-iv-50-mg",
@@ -9508,6 +9851,22 @@
       "maxWeightKg": null,
       "aliases": [
         "Antistaph"
+      ],
+      "formulations": [
+        {
+          "label": "Syr 125 mg/5 mL",
+          "mgPerMl": 25
+        },
+        {
+          "label": "Cap 250 mg",
+          "mgPerUnit": 250,
+          "unitLabel": "cap"
+        },
+        {
+          "label": "Cap 500 mg",
+          "mgPerUnit": 500,
+          "unitLabel": "cap"
+        }
       ]
     },
     {
@@ -9529,6 +9888,22 @@
       "maxWeightKg": null,
       "aliases": [
         "Antistaph"
+      ],
+      "formulations": [
+        {
+          "label": "Syr 62.5 mg/5 mL",
+          "mgPerMl": 12.5
+        },
+        {
+          "label": "Cap 250 mg",
+          "mgPerUnit": 250,
+          "unitLabel": "cap"
+        },
+        {
+          "label": "Cap 500 mg",
+          "mgPerUnit": 500,
+          "unitLabel": "cap"
+        }
       ]
     },
     {
@@ -9544,6 +9919,16 @@
         {
           "label": "Dry syrup 250 mg/5 mL",
           "mgPerMl": 50
+        },
+        {
+          "label": "Cap 250 mg",
+          "mgPerUnit": 250,
+          "unitLabel": "cap"
+        },
+        {
+          "label": "Cap 500 mg",
+          "mgPerUnit": 500,
+          "unitLabel": "cap"
         }
       ],
       "note": "40–90 mg/kg/day q8–12h ; GAS pharyngitis 50 mg/kg/day tid ×10d ⚠️ Max 4 g/day ; IE prophylaxis 50 mg/kg 30–60 min pre-procedure",
@@ -9577,6 +9962,16 @@
         {
           "label": "ES 642.9 mg/5 mL (Amox 600 mg/5 mL)",
           "mgPerMl": 120
+        },
+        {
+          "label": "Tab 625 mg (Amox 500 mg)",
+          "mgPerUnit": 500,
+          "unitLabel": "tab"
+        },
+        {
+          "label": "Tab 1000 mg (Amox 875 mg)",
+          "mgPerUnit": 875,
+          "unitLabel": "tab"
         }
       ],
       "note": "30–90 mg/kg/day of Amoxicillin q8–12h ⚠️ Max 4 g/day of Amox) ** For antistaph need ratio 1:7",
@@ -9650,6 +10045,16 @@
         {
           "label": "Dry syrup 250 mg/5 mL",
           "mgPerMl": 50
+        },
+        {
+          "label": "Cap 250 mg",
+          "mgPerUnit": 250,
+          "unitLabel": "cap"
+        },
+        {
+          "label": "Cap 500 mg",
+          "mgPerUnit": 500,
+          "unitLabel": "cap"
         }
       ],
       "note": "25–100 mg/kg/day q6–8h (mild/mod) ; 75–100 mg/kg/day q6–8h (severe) ⚠️ Max 4 g/day",
@@ -9846,7 +10251,18 @@
       "maxAgeYr": null,
       "minWeightKg": null,
       "maxWeightKg": null,
-      "aliases": []
+      "aliases": [],
+      "formulations": [
+        {
+          "label": "Syr 125 mg/5 mL",
+          "mgPerMl": 25
+        },
+        {
+          "label": "Cap 300 mg",
+          "mgPerUnit": 300,
+          "unitLabel": "cap"
+        }
+      ]
     },
     {
       "key": "cefixime-po",
@@ -9864,7 +10280,18 @@
       "maxAgeYr": null,
       "minWeightKg": null,
       "maxWeightKg": null,
-      "aliases": []
+      "aliases": [],
+      "formulations": [
+        {
+          "label": "Syr 100 mg/5 mL",
+          "mgPerMl": 20
+        },
+        {
+          "label": "Cap 100 mg",
+          "mgPerUnit": 100,
+          "unitLabel": "cap"
+        }
+      ]
     },
     {
       "key": "erythromycin-po",
@@ -9905,6 +10332,17 @@
       "maxWeightKg": null,
       "aliases": [
         "Macrolide"
+      ],
+      "formulations": [
+        {
+          "label": "Syr 200 mg/5 mL",
+          "mgPerMl": 40
+        },
+        {
+          "label": "Cap 250 mg",
+          "mgPerUnit": 250,
+          "unitLabel": "cap"
+        }
       ]
     },
     {
@@ -9920,6 +10358,16 @@
         {
           "label": "Syr 250 mg/5 mL",
           "mgPerMl": 50
+        },
+        {
+          "label": "Tab 250 mg",
+          "mgPerUnit": 250,
+          "unitLabel": "tab"
+        },
+        {
+          "label": "Tab 500 mg",
+          "mgPerUnit": 500,
+          "unitLabel": "tab"
         }
       ],
       "note": "15 mg/kg/day q12h ⚠️ Max 1 g/day",
@@ -9967,9 +10415,14 @@
         {
           "label": "Syr 40/200 mg/5 mL (TMP 8 mg/mL)",
           "mgPerMl": 8
+        },
+        {
+          "label": "Tab 80/400 mg (TMP 80 mg/tab)",
+          "mgPerUnit": 80,
+          "unitLabel": "tab"
         }
       ],
-      "note": "8–12 mg/kg/day of TMP q12h ⚠️ Max 160 mg TMP/day",
+      "note": "8–12 mg/kg/day of TMP divided q12h ⚠️ Max 160 mg TMP/dose (320 mg TMP/day); avoid in infants <2 mo and G6PD deficiency",
       "unit": "mg/kg",
       "unitType": "perDay",
       "doseMinMgPerKg": 4,
@@ -9981,8 +10434,13 @@
       "minWeightKg": null,
       "maxWeightKg": null,
       "aliases": [
-        "Bactrim"
-      ]
+        "Bactrim",
+        "Trimethoprim",
+        "TMP/SMX",
+        "Trimethoprim/sulfa"
+      ],
+      "maxPerDoseMg": 160,
+      "maxPerDayMg": 320
     },
     {
       "key": "ciprofloxacin-po",
@@ -10070,7 +10528,28 @@
       "maxAgeYr": null,
       "minWeightKg": null,
       "maxWeightKg": null,
-      "aliases": []
+      "aliases": [],
+      "formulations": [
+        {
+          "label": "Syr 200 mg/5 mL",
+          "mgPerMl": 40
+        },
+        {
+          "label": "Tab 200 mg",
+          "mgPerUnit": 200,
+          "unitLabel": "tab"
+        },
+        {
+          "label": "Tab 400 mg",
+          "mgPerUnit": 400,
+          "unitLabel": "tab"
+        },
+        {
+          "label": "Tab 500 mg",
+          "mgPerUnit": 500,
+          "unitLabel": "tab"
+        }
+      ]
     },
     {
       "key": "doxycycline-po",
@@ -12287,6 +12766,19 @@
       "maxRateMcgKgMin": 1,
       "note": "Indication: Inodilator in acute heart failure or pulmonary hypertension.",
       "route": "IV Continuous Infusion"
+    },
+    {
+      "key": "nitroglycerin-drip",
+      "drug": "Nitroglycerin (NTG) Infusion",
+      "doseMinMcgKgMin": 0.5,
+      "doseMaxMcgKgMin": 4,
+      "doseDefaultMcgKgMin": 1,
+      "unit": "mcg/kg/min",
+      "standardPrep": "50 mg in 50 mL D5W/NS (1 mg/mL)",
+      "concMgPerMl": 1,
+      "maxRateMcgKgMin": 5,
+      "note": "Venodilator / Acute CHF / Hypertensive crisis: start 0.25–0.5 mcg/kg/min, titrate to 1–4 mcg/kg/min (max 5–10 mcg/kg/min). Use non-PVC tubing; contraindicated with Sildenafil.",
+      "route": "IV Infusion"
     }
   ],
   "seizureProtocol": [

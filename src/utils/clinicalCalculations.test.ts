@@ -776,18 +776,100 @@ test('Curated marketed formulations override free-text strength parsing', () => 
   const pcm = DATASET.pediatricDose.find((d) => d.key === 'paracetamol-syrup-120-mg-5-ml')!;
   assert.equal(resolveDrugStrength(pcm).mgPerMl, 24);
 
-  // Every curated formulation is a positive, distinct concentration with a label,
-  // and duplicated entries (pediatricDose / pediatricATB) carry identical lists
+  // Every curated formulation is a positive, distinct liquid (mgPerMl) or solid (mgPerUnit)
+  // strength with a label, and duplicated entries (pediatricDose / pediatricATB) match identically
   const byKey = new Map<string, string>();
   for (const d of all) {
     if (!d.formulations) continue;
-    const concs = d.formulations.map((f) => f.mgPerMl);
-    assert.ok(d.formulations.every((f) => f.label.trim() && f.mgPerMl > 0), d.key);
-    assert.equal(new Set(concs).size, concs.length, `${d.key} has duplicate strengths`);
+    assert.ok(
+      d.formulations.every(
+        (f) =>
+          f.label.trim() &&
+          ((f.mgPerMl != null && f.mgPerMl > 0) || (f.mgPerUnit != null && f.mgPerUnit > 0))
+      ),
+      d.key
+    );
+    const keys = d.formulations.map((f) =>
+      f.mgPerMl != null ? `ml:${f.mgPerMl}` : `unit:${f.unitLabel || 'tab'}:${f.mgPerUnit}`
+    );
+    assert.equal(new Set(keys).size, keys.length, `${d.key} has duplicate strengths`);
     const sig = JSON.stringify(d.formulations);
     if (byKey.has(d.key)) assert.equal(byKey.get(d.key), sig, `${d.key} differs between tables`);
     byKey.set(d.key, sig);
   }
+});
+
+test('Multi-strength tablet/sachet parsing and peddose.com formulary additions', () => {
+  // Multi-strength solid parsing from free text
+  const ciproS = parseStrength('Tab 250/500 mg');
+  assert.equal(ciproS.hasMultipleStrengths, true);
+  assert.deepEqual(
+    ciproS.options?.map((o) => o.mgPerUnit),
+    [250, 500]
+  );
+
+  // Carbocysteine / Carbocisteine: 4 Thai marketed syrup strengths + age bands (contraindicated <2 yr)
+  const carbo = DATASET.pediatricDose.find((d) => d.key === 'carbocysteine-syrup-250-mg-5-ml')!;
+  const carboS = resolveDrugStrength(carbo);
+  assert.equal(carboS.hasMultipleConcs, true);
+  assert.deepEqual(carboS.availableConcs, [20, 40, 50, 100]);
+  const carboInfant = resolveDrugDose(carbo, 10, 1.5);
+  assert.equal(carboInfant?.isAgeRestricted, true);
+  const carboToddler = resolveDrugDose(carbo, 14, 3);
+  assert.equal(carboToddler?.doseMinMg, 62.5);
+  assert.equal(carboToddler?.doseMaxMg, 125);
+  const carboChild = resolveDrugDose(carbo, 25, 8);
+  assert.equal(carboChild?.doseMinMg, 250);
+
+  // Ambiguous multi-liquid drug with uncurated tablet in preparation text (Cefaclor) must NOT auto-fallback to tablet
+  const cefaclor = DATASET.pediatricDose.find((d) => d.key === 'cefaclor-po')!;
+  const cefaclorS = resolveDrugStrength(cefaclor);
+  assert.equal(cefaclorS.hasMultipleConcs, true);
+  assert.equal(cefaclorS.mgPerMl, undefined);
+  assert.equal(cefaclorS.mgPerTab, undefined);
+
+  // Racecadotril (Hidrasec): 1.5 mg/kg/dose TID + 10 mg & 30 mg sachets
+  const race = DATASET.pediatricDose.find((d) => d.key === 'racecadotril-hidrasec-sachet-30g')!;
+  const raceS = resolveDrugStrength(race);
+  assert.equal(raceS.hasMultipleStrengths, true);
+  assert.deepEqual(
+    raceS.options?.map((o) => ({ mg: o.mgPerUnit, unit: o.unitLabel })),
+    [
+      { mg: 10, unit: 'sachet' },
+      { mg: 30, unit: 'sachet' },
+    ]
+  );
+  const raceDose = resolveDrugDose(race, 10, 1);
+  assert.equal(raceDose?.doseMinMg, 15);
+  assert.equal(raceDose?.doseMaxMg, 15);
+
+  // Guaifenesin & Bromhexine age-banded dosing
+  const gg = DATASET.pediatricDose.find((d) => d.key === 'guaifenesin-syrup-100-mg-5-ml')!;
+  assert.equal(resolveDrugDose(gg, 18, 4)?.doseMinMg, 50);
+  assert.equal(resolveDrugDose(gg, 25, 8)?.doseMinMg, 100);
+
+  const brom = DATASET.pediatricDose.find((d) => d.key === 'bromhexine-syrup-4-mg-5-ml')!;
+  assert.equal(resolveDrugDose(brom, 18, 4)?.doseMinMg, 2);
+  assert.equal(resolveDrugDose(brom, 25, 8)?.doseMinMg, 4);
+
+  // Bosentan PO: 2 mg/kg/dose BID capped at 125 mg/dose, 2 tablet strengths
+  const bosentan = DATASET.pediatricDose.find((d) => d.key === 'bosentan-po')!;
+  const bosentanS = resolveDrugStrength(bosentan);
+  assert.equal(bosentanS.hasMultipleStrengths, true);
+  assert.deepEqual(
+    bosentanS.options?.map((o) => o.mgPerUnit),
+    [62.5, 125]
+  );
+  assert.equal(resolveDrugDose(bosentan, 20, 6)?.doseMinMg, 40);
+  const bosentanCapped = resolveDrugDose(bosentan, 70, 15);
+  assert.equal(bosentanCapped?.doseMinMg, 125);
+  assert.equal(bosentanCapped?.isCappedPerDose, true);
+
+  // Nitroglycerin infusion drip entry present
+  const ntgDrip = DATASET.infusionDrips.find((d) => d.key === 'nitroglycerin-drip');
+  assert.ok(ntgDrip);
+  assert.equal(ntgDrip.doseMinMcgKgMin, 0.5);
+  assert.equal(ntgDrip.doseMaxMcgKgMin, 4);
 });
 
 test('Bedside Schwartz eGFR and Holliday-Segar maintenance fluids', () => {
